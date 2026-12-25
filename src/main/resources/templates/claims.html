@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><title>Hospital cash claims triage</title>
+<style>
+body{font:16px/1.5 Arial,sans-serif;max-width:1000px;margin:30px auto;padding:0 20px;color:#1d2733}
+.claim{border:1px solid #c5ccd4;border-radius:6px;padding:14px 18px;margin:14px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:26px}h2{font-size:18px;margin:0}
+button{font-size:15px;padding:7px 16px;cursor:pointer}
+.route{font-weight:bold;padding:3px 10px;border-radius:4px;background:#eceff3}
+.APPROVE{background:#d5efe5}.REQUEST_DOCUMENTS{background:#dcebfb}
+.REFER_TO_ASSESSOR{background:#fbeccb}.REFER_TO_INVESTIGATION{background:#fadcd8}
+.small{color:#56616d;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Hospital cash claims triage</h1>
+<p>AI reads the discharge summary. Fixed rules decide. Only a human can reject a claim.</p>
+<div class="claim" th:each="row : ${rows}">
+  <div class="top">
+    <h2 th:text="${row.name()}">claim</h2>
+    <form method="post" th:action="@{/process}">
+      <input type="hidden" name="name" th:value="${row.name()}">
+      <button type="submit">Process</button>
+    </form>
+  </div>
+  <div th:if="${row.result() != null}" th:with="d=${row.result().decision()}, c=${row.result().claim()}">
+    <p><span class="route" th:classappend="${d.route().name()}" th:text="${d.route().name().replace('_', ' ')}">ROUTE</span>
+       <strong th:if="${d.route().name() == 'APPROVE'}" th:text="${'USD ' + d.payableAmount()}">USD</strong></p>
+    <ul><li th:each="reason : ${d.reasons()}" th:text="${reason}">reason</li></ul>
+    <p><strong>Recommendation:</strong> <span th:text="${d.recommendation()}">text</span></p>
+    <p class="small">
+      Claim <span th:text="${c.claimId()}"></span> |
+      Days claimed: <span th:text="${c.daysOnClaimForm()}"></span> |
+      Admission: <span th:text="${c.admission() ?: 'not found'}"></span> |
+      Discharge: <span th:text="${c.discharge() ?: 'not found'}"></span> |
+      ICU days: <span th:text="${c.icuDays() != null ? c.icuDays() : 'not found'}"></span> |
+      Rules: <span th:text="${d.ruleVersion()}"></span> |
+      <span th:text="${row.result().seconds()}"></span> seconds
+    </p>
+  </div>
+</div>
+</body>
+</html>
