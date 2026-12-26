@@ -11,12 +11,15 @@ button{font-size:15px;padding:7px 16px;cursor:pointer}
 .route{font-weight:bold;padding:3px 10px;border-radius:4px;background:#eceff3}
 .APPROVE{background:#d5efe5}.REQUEST_DOCUMENTS{background:#dcebfb}
 .REFER_TO_ASSESSOR{background:#fbeccb}.REFER_TO_INVESTIGATION{background:#fadcd8}
+.review{background:#f6f7f9;padding:12px 14px;border-radius:5px}.review input{font-size:15px;padding:6px;margin:4px 8px 8px 0}
+.error{background:#fadcd8;padding:10px 14px}
 .small{color:#56616d;font-size:14px}
 </style>
 </head>
 <body>
 <h1>Hospital cash claims triage</h1>
 <p>AI reads the discharge summary. Fixed rules decide. Only a human can reject a claim.</p>
+<p class="error" th:if="${error != null}" th:text="${error}">error</p>
 <div class="claim" th:each="row : ${rows}">
   <div class="top">
     <h2 th:text="${row.name()}">claim</h2>
@@ -38,6 +41,20 @@ button{font-size:15px;padding:7px 16px;cursor:pointer}
       ICU days: <span th:text="${c.icuDays() != null ? c.icuDays() : 'not found'}"></span> |
       Rules: <span th:text="${d.ruleVersion()}"></span> |
       <span th:text="${row.result().seconds()}"></span> seconds
+    </p>
+    <form class="review" method="post" th:action="@{/review}"
+          th:if="${d.route().name() == 'REFER_TO_ASSESSOR' and row.review() == null}">
+      <strong>Assessor decision</strong><br>
+      <input type="hidden" name="name" th:value="${row.name()}">
+      <input name="assessor" placeholder="Assessor name" aria-label="Assessor name" required>
+      <input name="reason" size="45" placeholder="Reason" aria-label="Reason" required>
+      <input name="amount" type="number" min="1" step="0.01" placeholder="Amount, if approved" aria-label="Amount, if approved"><br>
+      <button type="submit" name="action" value="REJECT">Reject</button>
+      <button type="submit" name="action" value="APPROVE">Approve amount</button>
+    </form>
+    <p class="review" th:if="${row.review() != null}">
+      <strong th:text="${row.review().action().name() == 'REJECT' ? 'Rejected by assessor' : 'Approved by assessor: USD ' + row.review().amount()}">result</strong><br>
+      <span th:text="${row.review().assessor()}"></span>: <span th:text="${row.review().reason()}"></span>
     </p>
   </div>
 </div>

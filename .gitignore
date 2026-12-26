@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Audit log test ##
+audit-log.txt
